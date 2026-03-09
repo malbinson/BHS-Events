@@ -1,0 +1,126 @@
+ <!-- Load the jQuery and jQuery UI libraries. -->
+<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+<script src="https://code.jquery.com/ui/1.10.0/jquery-ui.min.js"></script>
+
+<!-- Custom client-side JavaScript code. -->
+<script>
+
+// When the page loads.
+$(document).ready(function() {
+    $('#message').hide();
+    $('#mainContainer').hide();
+    loadList(); 
+
+  });
+  
+  function loadList() {    
+    google.script.url.getLocation(function(location) {
+
+    //set filter drop down == to paramter
+    $("#filterSelect > option").each(function() {
+      if (this.text == location.parameter.filter) {
+        this.selected = 'selected';
+      }
+    });
+
+    google.script.run.withSuccessHandler(showList)
+      .withFailureHandler(showError)
+      .getList(location.parameter);  
+    });
+  }
+
+  function loadApproveEvent(eventId) {
+    google.script.run.withSuccessHandler(loadList)
+      .withFailureHandler(showError)
+      .approveEventList(eventId);  
+  }
+
+  function loadRejectEvent(eventId) {
+    google.script.run.withSuccessHandler(loadList)
+      .withFailureHandler(showError)
+      .rejectEventList(eventId);  
+  }
+
+function showList(event) {
+  $("#outputList thead").html("");
+  $("#outputList tbody").html("");
+  eventIds = event.eventIds;
+  $.each(event.headers, function(key, value) {
+      $('#outputList thead').append("<th><span style='white-space: nowrap'>" + value + "</span></th>");
+  });
+
+  if(event.data.length == 0) {
+    $("#outputList tbody").append("<tr><td colspan='6' id='noneFound'>No matching events.  Try a different filter?</td></tr>");
+  }
+
+  $.each(event.data, function(key,row) {
+    iter = key;
+    pendingStatus = row[5].indexOf("Pending");
+    rejectedStatus = row[5].indexOf("Rejected");
+    $('#outputList tbody').append("<tr>");
+      $.each(row, function(key2,value) {
+        if(key2 == 0) {
+          $('#outputList tbody').append("<td><a href='" + appUrl + "?eventid=" + eventIds[iter] + "&pageView=item' target='_top'>" + value + "</a></td>");        
+        } else if(key2 == row.length-1) {
+          $('#outputList tbody').append("<td width='20%'>" + value + "</td>");
+          if(pendingStatus >= 0) {
+            $('#outputList tbody').append("<td style='vertical-align:middle;text-align:center'><button class='btn btn-success btn-lg approveButton' value='" + eventIds[iter] + "'>Approve</button></td>");
+            $('#outputList tbody').append("<td style='vertical-align:middle;text-align:center'><button class='btn btn-danger btn-sm rejectButton' value='" + eventIds[iter] + "'>Reject</button></td>");
+          }
+          if(rejectedStatus >= 0) {
+            $('#outputList tbody').append("<td style='vertical-align:middle;text-align:center'><button class='btn btn-success btn-lg approveButton' value='" + eventIds[iter] + "'>Approve</button></td>");
+          }
+        } else {
+          $('#outputList tbody').append("<td>" + value + "</td>");
+        }
+      });
+    $('#outputList tbody').append("</tr>");     
+  });
+  
+  //Update UI
+  $('#loading').hide();
+  $('#mainContainer').show();
+
+  $('.approveButton').click(function() {
+      $('#mainContainer').hide();
+      $('#loading').show();
+      $('#message').append("Event Approved");
+      $('#message').show();
+      loadApproveEvent($(this).attr("value") );
+  });
+
+  $('.rejectButton').click(function() {
+      $('#mainContainer').hide();
+      $('#loading').show();
+      $("#message").css("background","red");
+      $('#message').append("Event Rejected");
+      $('#message').show();
+      loadRejectEvent($(this).attr("value") );
+  });
+  
+  $("#title").text("BHS Events: " + $( "#filterSelect option:selected" ).text() + " Events");
+}
+
+function showRejectEvent(action) {
+  $('#approvedWaiting').show();
+  $('#message').append("<br><br><br>Event " +  action);
+  $('#message').delay(3000).fadeOut(700);
+}
+
+function showApproveEvent(action) {
+  $('#approvedWaiting').show();
+  $('#message').append("<br><br><br>Event " +  action);
+  $('#message').delay(3000).fadeOut(700);
+}
+
+dropDownHTML = "<select id='filterSelect'><option value='2'>All</option><option value='32'>Pending</option><option value='2'>Approved</option><option value='2'>Rejected</option></select>"
+
+  
+/**
+* Logs an error message and shows an alert to the user.
+*/
+function showError(error) {
+  console.log(error);
+}
+
+</script>

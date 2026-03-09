@@ -1,0 +1,107 @@
+ <!-- Load the jQuery and jQuery UI libraries. -->
+<script src="https://code.jquery.com/jquery-1.8.3.min.js"></script>
+<script src="https://code.jquery.com/ui/1.10.0/jquery-ui.min.js"></script>
+
+<!-- Custom client-side JavaScript code. -->
+<script>
+
+  // When the page loads.
+  $(function() {    
+    $('#loading').show();
+    $('#mainContainer').hide();
+    $('#message').hide();
+    $('.approveButton').bind('click', loadApproveEvent);
+    $('.rejectButton').bind('click', loadRejectEvent);
+    $('.approveButton').bind('click', approveClick);
+    $('.rejectButton').bind('click', rejectClick);
+    loadEventDetail();    
+  });
+
+  function loadEventDetail() {    
+    google.script.url.getLocation(function(location) {
+      google.script.run.withSuccessHandler(showEventDetail)
+          .withFailureHandler(showError)
+          .getEventDetail(location.parameter);  
+    });
+  }
+
+  function loadApproveEvent() {
+    google.script.url.getLocation(function(location) {
+      google.script.run.withSuccessHandler(showEvent)
+          .withFailureHandler(showError)
+          .approveEventItem(location.parameter);  
+    });
+  }
+
+  function loadRejectEvent() {
+    google.script.url.getLocation(function(location) {
+      google.script.run.withSuccessHandler(showEvent)
+          .withFailureHandler(showError)
+          .rejectEventItem(location.parameter);  
+    });
+  }
+
+  function showEventDetail(event) {
+    
+    if(event.empty) {
+      $('#loading').hide();
+      $('#message').show();
+      $('#message').append("Event ID not Found");   
+      $('#message').css("top","200px");
+      $(".approveButton").attr("disabled","disabled");
+      $(".rejectButton").attr("disabled","disabled");
+      $(".editButton").attr("disabled","disabled");
+      $('#tableContainerItem').html("<br><br>");
+      $('#mainContainer').show();
+      return;
+    }
+    
+    $("#eventName").append(event.rowData[1]);
+    $.each(event.rowData, function(key) {
+      if(event.rowData[0].indexOf("Approved") >= 0) {
+        $(".approveButton").attr("disabled","disabled");
+        $(".rejectButton").attr("disabled","disabled");
+        $(".editButton").attr("disabled","disabled");
+      }
+      if(event.rowData[0].indexOf("Rejected") >= 0) {
+        $(".rejectButton").attr("disabled","disabled");
+      }      
+      if(event.rowData[key].length > 0) {
+        $('#outputItem tbody').append("<tr><td width='20%'>" + event.columnNames[key] + "</td><td>" + event.rowData[key] + "</td></tr>");
+      }
+    });
+    $('.editButton').attr("href",event.editUrl);
+    $('.listButton').attr("href",appUrl + "?pageView=list&filter=Pending&sort=32");
+    $('#loading').hide();
+    $('#mainContainer').show();
+    
+  }
+  
+  function approveClick() {
+    $("#mainContainer").hide();
+    $('#loading').show();
+    $('#message').append("Event Approved");
+    $("#message").show();
+  }  
+
+  function rejectClick() {
+    $("#mainContainer").hide();
+    $('#loading').show();
+    $("#message").css("background","red");
+    $('#message').append("Event Rejected");
+    $("#message").show();
+  }  
+
+  function showEvent(action) {
+    $('#message').fadeOut(1000);
+    top.location.href = appUrl + "?pageView=list&filter=Pending&sort=32";
+  }
+
+/**
+* Logs an error message and shows an alert to the user.
+*/
+function showError(error) {
+  console.log(error);
+}
+
+</script>

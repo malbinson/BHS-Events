@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- Latest compiled and minified CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+
+<?!= HtmlService.createHtmlOutputFromFile('appScriptItem.html').getContent(); ?>
+<?!= HtmlService.createHtmlOutputFromFile('appStyles.html').getContent(); ?>
+<?var url = getScriptUrl();?>
+
+<script>
+appUrl = "<?= url ?>";
+</script>
+
+</head>
+<body>
+
+
+<div id="loading">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Loading_icon.gif">
+</div>
+
+<div id="message"></div>
+
+<div id="mainContainer"> 
+
+  <div id="titleItem">BHS Events</div>
+
+  <div id="buttonContainer">
+    <div id="buttonChild">
+      <button class="btn btn-success btn-lg approveButton">Approve</button>&nbsp;
+      <button class="btn btn-danger btn-lg rejectButton">Reject</button>&nbsp;
+      <a class="editButton" href="#" target="_new"><button class="btn btn-default editButton">Edit Event</button></a>&nbsp;
+      <a href="#" target="_top" class="listButton"><button class="btn btn-default">List View</button></a>&nbsp;
+    </div>
+  </div>
+
+  <div id="tableContainerItem">
+    <table class="table table-striped table-condensed table-bordered" border="1" id="outputItem">
+      <thead><tr><th colspan="2"><h1 id="eventName"></h1></th></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="buttonContainer">
+    <div id="buttonChild">
+      <button id="approveButton" class="btn btn-success btn-lg approveButton">Approve</button>&nbsp;
+      <button id="rejectButton" class="btn btn-danger btn-lg rejectButton">Reject</button>&nbsp;
+      <a class="editButton" href="#" target="_new"><button class="btn btn-default editButton">Edit Event</button></a>&nbsp;
+      <a href="#" target="_top" class="listButton"><button class="btn btn-default">List View</button></a>&nbsp;
+    </div>
+  </div>
+
+
+</div>
+
+</body>
+</html>

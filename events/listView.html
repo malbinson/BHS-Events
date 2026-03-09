@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <!-- Load the jQuery and jQuery UI libraries. -->
+<script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/ui/1.10.0/jquery-ui.min.js"></script>
+
+<!-- Latest compiled and minified CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+
+
+
+<?!= HtmlService.createHtmlOutputFromFile('appScriptList.html').getContent(); ?>
+<?!= HtmlService.createHtmlOutputFromFile('appStyles.html').getContent(); ?>
+<?var url = getScriptUrl();?>
+<?var currentUser = getCurrentUser();?>
+
+<script>
+$(document).ready(function() { 
+  appUrl = "<?=url?>";
+  $("#filterSelect").change(function() {
+    var href = appUrl + "?pageView=list&filter=";
+    top.location.href = href + $( "#filterSelect option:selected" ).text() + 
+                    "&sort=" + $( "#filterSelect option:selected" ).val();
+  });
+});
+
+</script>
+</head>
+<body>
+
+<div id="loading">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Loading_icon.gif">
+</div>
+
+<div id="message"></div>
+
+<div id="mainContainer">
+
+  <div id="title"></div>
+  
+  <div id="filterContainerList">
+    <table id="filterTable">
+      <tr>
+        <td>FILTER EVENTS&nbsp;         
+        <select id="filterSelect"> 
+            <option value="2">All</option> 
+            <option value="32">Pending</option> 
+            <option value="2">Approved</option> 
+            <option value="2">Rejected</option> 
+          </select>        
+        </td>
+        <td>Current User: <?= currentUser ?></td>
+       </tr>          
+    </table>
+  </div>
+  
+  
+  <div id="tableContainerList">
+
+    <table id="outputList">
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+</body>
+</html>
+
+
