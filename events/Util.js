@@ -25,7 +25,7 @@ function getEventObjectFromId(eventId,ss)
     for(var d=0; d<fieldArrayItem.length;d++) {
       columnNames[d]  = COL_NAMES[fieldArrayItem[d]];    
       if(typeof rowData[fieldArrayItem[d]] == "object") {
-        displayData[d] = rowData[fieldArrayItem[d]].toLocaleDateString();
+        displayData[d] = formatDate(rowData[fieldArrayItem[d]]);
       } else {
         displayData[d] = rowData[fieldArrayItem[d]].toString();
       }
@@ -195,7 +195,7 @@ function findRowsByUser(userEmail,filter,ss)
   {
     if(typeof matchingRowData[z][COL_ALLDATES] == "object")
     {
-      matchingRowData[z][COL_ALLDATES] = matchingRowData[z][COL_ALLDATES].toLocaleDateString();
+      matchingRowData[z][COL_ALLDATES] = formatDate(matchingRowData[z][COL_ALLDATES]);
     }
   }
 
@@ -212,7 +212,7 @@ function formatRowData(rowData)
   //format the date data
   rowData[COL_STARTTIME] = formatTime(rowData[COL_STARTTIME].toLocaleTimeString());
   rowData[COL_ENDTIME] = formatTime(rowData[COL_ENDTIME].toLocaleTimeString());
-  rowData[COL_EVENTDATE] = rowData[COL_EVENTDATE].toLocaleDateString();
+  rowData[COL_EVENTDATE] = formatDate(rowData[COL_EVENTDATE]);
   
   if(rowData[COL_STATUS].indexOf(STATUS_PENDING) != -1)
   {
@@ -225,11 +225,11 @@ function formatRowData(rowData)
   //and can't call toLocaleDateString on built string for repeating event
   if(typeof rowData[COL_LASTEVENTDAYS] == "object")
   {
-    rowData[COL_LASTEVENTDAYS] = rowData[COL_LASTEVENTDAYS].toLocaleDateString(); 
+    rowData[COL_LASTEVENTDAYS] = formatDate(rowData[COL_LASTEVENTDAYS]);
   }  
   else if(typeof rowData[COL_LASTEVENTWEEKS] == "object")
   {
-    rowData[COL_LASTEVENTWEEKS] = rowData[COL_LASTEVENTWEEKS].toLocaleDateString();
+    rowData[COL_LASTEVENTWEEKS] = formatDate(rowData[COL_LASTEVENTWEEKS]);
   }
 
 
@@ -398,6 +398,11 @@ function determineNumerOfEvents(text) {
   }
   
   return count + " event dates.  " + LIMIT_REACHED_TEXT;
+}
+
+function formatDate(val) {
+  if (!(val instanceof Date)) return val;
+  return Utilities.formatDate(val, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), "M/d/yyyy");
 }
 
 var months = {

@@ -21,7 +21,7 @@ function createAttachment(data, ss) {
     
     //format if a date
     if(typeof formattedDate == "object") {
-      formattedDate = data[COL_ALLDATES].toLocaleDateString();
+      formattedDate = formatDate(data[COL_ALLDATES]);
     }
         
     table.getCell(0,1).setText(data[COL_EVENTNAME]);

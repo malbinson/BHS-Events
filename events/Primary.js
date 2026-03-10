@@ -122,7 +122,7 @@ function processRepeating(activeRow,ss)  {
   else
   {
     //for a non-repeating event
-    formattedDates = getCellValue(activeRow,COL_EVENTDATE,ss).toLocaleDateString();
+    formattedDates = formatDate(getCellValue(activeRow,COL_EVENTDATE,ss));
   }
   
   if(daily || weekly || monthly) {
@@ -130,7 +130,7 @@ function processRepeating(activeRow,ss)  {
 
     for(let x=0;x<datesArray.length;x++)
     {
-      var nextDate = new Date(datesArray[x]).toLocaleDateString();        
+      var nextDate = formatDate(new Date(datesArray[x]));
       var separator = "";
       if(x != datesArray.length-1) {
         separator = " *** "
