@@ -39,15 +39,13 @@ function eventDateComparator(a,b)
 
 function statusComparator(a,b)
 {
-    var start = b[sort].indexOf(":") + 1;
-    var finish = b[sort].indexOf("days");
-    var str = b[sort].substring(start,finish).trim();
-    var int = parseInt(str);
-    
-    var b_start = b[sort].indexOf(":");
-    var b_finish = b[sort].indexOf("days");
-    var b_str = b[sort].substring(start,finish).trim();
-    var b_int = parseInt(str);
+    var a_start = a[sort].indexOf(":") + 1;
+    var a_finish = a[sort].indexOf("days");
+    var a_int = parseInt(a[sort].substring(a_start, a_finish).trim());
 
-    return (int > b_int) ? 1 : -1;
+    var b_start = b[sort].indexOf(":") + 1;
+    var b_finish = b[sort].indexOf("days");
+    var b_int = parseInt(b[sort].substring(b_start, b_finish).trim());
+
+    return (a_int > b_int) ? 1 : -1;
 }

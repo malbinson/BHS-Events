@@ -1,44 +1,47 @@
 //Remove past events from RESPONSES sheet based on date 
 //Trigger activated to run every 12 hours.
-function archivePastEvents() { 
+function archivePastEvents() {
   colNames("full");
-  var ss = SpreadsheetApp.openById(SPREADSHEET_KEY);  
-  var responseSheet = ss.getSheetByName(RESPONSE_SHEET);  
-  var archiveSheet = ss.getSheetByName(ARCHIVE_SHEET);  
+  var ss = SpreadsheetApp.openById(SPREADSHEET_KEY);
+  var responseSheet = ss.getSheetByName(RESPONSE_SHEET);
+  var archiveSheet = ss.getSheetByName(ARCHIVE_SHEET);
   var numRows = responseSheet.getLastRow();
+  var numCols = responseSheet.getLastColumn();
   var deleteRows = [];
-  
-  for(var i=2;i<=numRows;i++) {     
-    var currentRange = responseSheet.getRange(i,1,1,responseSheet.getLastColumn());
-    var v = currentRange.getValues()
-    v[0].unshift("");
 
-    var eventDate = v[0][COL_EVENTDATE];
-    
-    var lastEvent="";    
-    if(typeof v[0][COL_LASTEVENTWEEKS] == "object")
-    {
-      lastEvent = v[0][COL_LASTEVENTWEEKS]; 
+  var now = new Date();
+  now = now.setDate(now.getDate()-1);
+
+  if(numRows > 1) {
+    var allData = responseSheet.getRange(2, 1, numRows - 1, numCols).getValues();
+
+    for(var i=0;i<allData.length;i++) {
+      var row = allData[i];
+      row.unshift("");
+
+      var eventDate = row[COL_EVENTDATE];
+
+      var lastEvent="";
+      if(typeof row[COL_LASTEVENTWEEKS] == "object") {
+        lastEvent = row[COL_LASTEVENTWEEKS];
+      }
+      if(typeof row[COL_LASTEVENTDAYS] == "object") {
+        lastEvent = row[COL_LASTEVENTDAYS];
+      }
+
+      if(eventDate < now && (lastEvent === "" || lastEvent < now)) {
+        deleteRows.push(i+2);  // +2 for 0-based index and header row
+      }
     }
-    if(typeof v[0][COL_LASTEVENTDAYS] == "object")
-    {
-      lastEvent = v[0][COL_LASTEVENTDAYS]; 
-    }
-
-    var now = new Date();
-    now = now.setDate(now.getDate()-1)
-
-    if(eventDate < now && lastEvent < now) {       
-      deleteRows.push(i);       
-    }        
   }
-  for(var t=0;t<deleteRows.length;t++) { 
-    var archiveRange = responseSheet.getRange(deleteRows[t],1,1,responseSheet.getLastColumn());
+
+  for(var t=0;t<deleteRows.length;t++) {
+    var archiveRange = responseSheet.getRange(deleteRows[t],1,1,numCols);
     archiveRange.copyTo(archiveSheet.getRange(archiveSheet.getLastRow()+1,1,1,archiveSheet.getLastColumn()));
     archiveRange.clear();
     archiveRange.clearNote();
   }
-  responseSheet.sort(1);  
+  responseSheet.sort(1);
   archiveSheet.sort(6);
 }
 

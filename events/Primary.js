@@ -61,8 +61,10 @@ function processEditRow(formData,ss,responseSheet,editRow)
 function processNewRow(formData,ss,responseSheet,activeRow)
 {
   var eventId = getNextEventId(ss);
-  var editUrl = getEditUrl();
-  var formResponseId = getFormResponseId();
+  var formResponses = FormApp.openById(FORM_ID).getResponses();
+  var lastResponse = formResponses[formResponses.length-1];
+  var editUrl = lastResponse ? lastResponse.getEditResponseUrl() : "";
+  var formResponseId = lastResponse ? lastResponse.getId() : "";
   var calendarUrl = buildCalendarUrl(formData[COL_EVENTDATE]);
   var categoryId = lookupCategoryId(formData[COL_CATEGORY],ss);
   var peopleToMail = [];
@@ -155,17 +157,11 @@ function getCellValue(row,col,ss)
 }
 
 function getNextEventId(ss) {
-  var responseSheet = ss.getSheetByName(RESPONSE_SHEET);  
-  var eventSheet = ss.getSheetByName(EVENTS_SHEET);
-  var r1 = responseSheet.getRange(2,COL_EVENTID,responseSheet.getLastRow(),1).getValues();  
-  var r2 = eventSheet.getRange(2,COL_EVENT_EVENTID,eventSheet.getLastRow(),1).getValues();
-  var maxValue1= Math.max.apply(Math,r1);
-  var maxValue2= Math.max.apply(Math,r2);  
-  if(maxValue1 >= maxValue2) { 
-    return maxValue1 + 1; 
-  } else { 
-    return maxValue2 + 1; 
-  }
+  let responseSheet = ss.getSheetByName(RESPONSE_SHEET);    
+  let r1 = responseSheet.getRange(2,COL_EVENTID,responseSheet.getLastRow()-1,1).getValues();
+  let maxValue1= Math.max(...r1.map(function(row){ return row[0]; }));
+
+  return maxValue1 + 1; 
 }
 
 function determineIsEdit(ss) {

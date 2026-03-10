@@ -109,7 +109,7 @@ function getListObjectForUser(userEmail,filter,ss) {
 
 function trimArray(arr) {
 	var end = arr.length-1;
-    for(var i=end;i<0;i--){
+    for(var i=end;i>=0;i--){
       if(arr[i][0] == "") 
         { end--; } 
       else 
@@ -335,37 +335,6 @@ function lookupCategoryId(category,ss) {
   return 8;
 }
 
-//only works for initial submission
-function getEditUrl() 
-{
-  var form = FormApp.openById(FORM_ID);
-  var responses = form.getResponses();
-  
-  if(typeof responses === undefined)
-  {
-    return "";
-  }  
-  else
-  {
-    return responses[responses.length-1].getEditResponseUrl();  
-  }
-}
-
-//only works for initial submission
-function getFormResponseId() 
-{
-  var form = FormApp.openById(FORM_ID);
-  var responses = form.getResponses();
-  
-  if(typeof responses === undefined)
-  {
-    return "";
-  }  
-  else
-  {
-    return responses[responses.length-1].getId();  
-  }
-}
 
 function lookupAdminEmails(adminName,ss) {
   var adminSheet = ss.getSheetByName("Admins");  
